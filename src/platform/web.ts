@@ -92,6 +92,20 @@ export class WebPlatform implements Platform {
     } catch {
       file = null;
     }
+    // Inside the claude.ai artifact viewer a page may not download by itself: the viewer's own
+    // "downloads" capability asks the player and saves the picture.
+    const viewer = (window as unknown as { claude?: { use(name: 'downloads'): Promise<ViewerDownloads | null> } }).claude;
+    if (file && viewer?.use) {
+      const downloads = await viewer.use('downloads').catch(() => null);
+      if (downloads) {
+        try {
+          const res = await downloads.save({ filename: fileName, data: file });
+          return res.status === 'saved' ? 'saved' : 'shared';
+        } catch {
+          return 'failed'; // declined or not possible here
+        }
+      }
+    }
     const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean; share?: (d: { files: File[]; text: string }) => Promise<void> };
     if (file && nav.share && nav.canShare?.({ files: [file] })) {
       try {
@@ -129,6 +143,11 @@ export class WebPlatform implements Platform {
   async scheduleReminder(): Promise<void> {}
 
   async cancelReminder(): Promise<void> {}
+}
+
+/** The part of the claude.ai viewer's "downloads" capability this page uses. */
+interface ViewerDownloads {
+  save(request: { filename: string; data: Blob }): Promise<{ status: 'saved' | 'delivered' }>;
 }
 
 function demoOverlay(opts: { seconds: number; rewarded: boolean }): Promise<boolean> {
