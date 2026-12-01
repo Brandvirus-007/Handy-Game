@@ -1,7 +1,7 @@
 import { Rng } from '../core/rng';
 import { SpatialGrid } from '../core/grid';
 import { TAU, clamp, dist2, len, type Vec } from '../core/math';
-import { inBounds, pointInPolygon, polygonArea, polygonBounds, segmentCircle, polygonCentroid } from '../core/geometry';
+import { inBounds, pointInPolygon, polygonArea, polygonBounds, segmentCircle, polygonCentroid, roundness } from '../core/geometry';
 import { BOMB, BOSS_TYPES, ENEMIES, TUNING, WARDEN_AURA } from './config';
 import { Trail } from './trail';
 import { buildWave, type WavePlan } from './waves';
@@ -165,6 +165,7 @@ export class World {
       revives: 0,
       time: 0,
       flawlessStreak: 0,
+      perfects: 0,
     };
     const b = opts.boosters ?? [];
     if (b.includes('shield')) this.shieldUp = true;
@@ -448,7 +449,12 @@ export class World {
     } else if (k > 0) {
       this.comboTimer = Math.max(this.comboTimer, this.stats.comboWindow * 0.5);
     }
-    const mult = (1 + TUNING.multiKillBonus * Math.max(0, k - 1)) * this.comboMult();
+    // Perfect circle: a loop drawn almost like with a compass catches for more points.
+    const round = !echo && k > 0 ? roundness(poly) : null;
+    const pc = TUNING.perfect;
+    const perfect = !!round && round.circularity >= pc.circularity && round.spread <= pc.spread && round.radius >= pc.minRadius;
+    if (perfect) this.run.perfects++;
+    const mult = (1 + TUNING.multiKillBonus * Math.max(0, k - 1)) * this.comboMult() * (perfect ? pc.mult : 1);
     for (const e of killed) this.kill(e, echo ? 'echo' : 'loop', mult);
 
     // Upgrade synergies triggered by loop kills.
@@ -493,7 +499,7 @@ export class World {
     }
     this.run.bestLoop = Math.max(this.run.bestLoop, k);
     const c = polygonCentroid(poly);
-    this.emit({ type: 'loop', poly, cx: c.x, cy: c.y, area: polygonArea(poly), kills: k, combo: this.combo, echo });
+    this.emit({ type: 'loop', poly, cx: c.x, cy: c.y, area: polygonArea(poly), kills: k, combo: this.combo, echo, perfect });
   }
 
   private updateEchoes(): void {

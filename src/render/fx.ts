@@ -275,6 +275,13 @@ export class Fx {
           p.spin = 0;
         }
         if (e.kills >= 2) this.text(t('float.multi', { n: e.kills }), e.cx, e.cy - 8, '#ffffff', 14 + Math.min(6, e.kills), 1);
+        if (e.perfect) {
+          // A golden ring traces the circle, then widens.
+          const rad = Math.sqrt(e.area / Math.PI);
+          this.ring(e.cx, e.cy, '#ffd166', rad * 0.95, rad * 1.35, 0.8, 3);
+          this.ring(e.cx, e.cy, '#ffe7a3', rad * 0.6, rad * 1.1, 0.6, 2);
+          this.text(t('float.perfect'), e.cx, e.cy + (e.kills >= 2 ? 14 : -8), '#ffd166', 16, 1.1);
+        }
         if (e.echo && e.kills > 0) this.text(t('float.echo'), e.cx, e.cy + 14, '#c38bff', 12);
         if (strong) {
           this.shake(0.12 + 0.05 * Math.min(8, e.kills));

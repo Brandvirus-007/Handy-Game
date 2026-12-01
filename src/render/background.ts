@@ -13,6 +13,9 @@ interface Star {
 
 /** Nebula + parallax star dust, rendered in screen space behind the arena. */
 export class Background {
+  /** December: slow snowfall in front of the nebula. */
+  snow = false;
+  private flakes: { x: number; y: number; r: number; speed: number; phase: number }[] = [];
   private nebula: HTMLCanvasElement | null = null;
   private stars: Star[] = [];
   private w = 0;
@@ -27,6 +30,9 @@ export class Background {
   }
 
   constructor() {
+    for (let i = 0; i < 70; i++) {
+      this.flakes.push({ x: Math.random(), y: Math.random(), r: 0.8 + Math.random() * 1.4, speed: 12 + Math.random() * 22, phase: Math.random() * Math.PI * 2 });
+    }
     for (let i = 0; i < 150; i++) {
       const layer = i < 80 ? 0 : i < 125 ? 1 : 2;
       this.stars.push({
@@ -100,6 +106,21 @@ export class Background {
     }
     this.drawMeteor(ctx, time);
     ctx.globalCompositeOperation = 'source-over';
+    if (this.snow) this.drawSnow(ctx, time, px, py);
+  }
+
+  private drawSnow(ctx: CanvasRenderingContext2D, time: number, px: number, py: number): void {
+    const { w, h } = this;
+    ctx.globalAlpha = 1;
+    for (const f of this.flakes) {
+      const y = ((f.y * h + time * f.speed) % (h + 10)) - 5 - py * f.r * 6;
+      let x = f.x * w + Math.sin(time * 0.6 + f.phase) * 9 - px * f.r * 6;
+      x = ((x % w) + w) % w;
+      ctx.fillStyle = `rgba(225,236,255,${0.22 + 0.14 * f.r})`;
+      ctx.beginPath();
+      ctx.arc(x, y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   /** An occasional shooting star across the sky. */

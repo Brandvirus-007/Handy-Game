@@ -81,9 +81,11 @@ describe('missions', () => {
     ensureMissions(b, '2026-11-12');
     expect(a.missions.list).toEqual(b.missions.list);
     expect(a.missions.list.length).toBe(MISSIONS_PER_DAY);
-    const huge = { kills: 999, loops: 999, wave: 99, bestLoop: 99, bosses: 9, shards: 9999, pulses: 99, maxCombo: 99 };
-    const done = progressMissions(a, huge);
-    expect(done.length).toBe(MISSIONS_PER_DAY);
+    const huge = { kills: 999, loops: 999, wave: 99, bestLoop: 99, bosses: 9, shards: 9999, pulses: 99, maxCombo: 99, perfects: 99 };
+    // Several runs, so that "play N runs" missions complete as well.
+    let done = 0;
+    for (let i = 0; i < 5; i++) done += progressMissions(a, huge).length;
+    expect(done).toBe(MISSIONS_PER_DAY);
     for (let i = 0; i < MISSIONS_PER_DAY; i++) expect(claimMission(a, i)).not.toBeNull();
     expect(claimMission(a, 0)).toBeNull();
     expect(claimMissionBonus(a)).toEqual({ diamonds: 5 });
@@ -99,7 +101,7 @@ describe('missions', () => {
         { type: 'kills', target: 50, progress: 0, reward: { coins: 150 }, claimed: false },
       ],
     };
-    const run = { kills: 30, loops: 0, wave: 5, bestLoop: 0, bosses: 0, shards: 0, pulses: 0, maxCombo: 0 };
+    const run = { kills: 30, loops: 0, wave: 5, bestLoop: 0, bosses: 0, shards: 0, pulses: 0, maxCombo: 0, perfects: 0 };
     progressMissions(s, run);
     progressMissions(s, run);
     expect(s.missions.list[0].progress).toBe(5);

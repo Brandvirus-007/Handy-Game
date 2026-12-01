@@ -154,6 +154,7 @@ export interface RunProgress {
   shards: number;
   pulses: number;
   maxCombo: number;
+  perfects: number;
 }
 
 /** Applies a finished run to today's missions. Returns the missions that just became complete. */
@@ -169,6 +170,7 @@ export function progressMissions(s: SaveData, r: RunProgress): MissionState[] {
     pulse: r.pulses,
     runs: 1,
     combo: r.maxCombo,
+    perfect: r.perfects,
   };
   for (const m of s.missions.list) {
     if (m.claimed) continue;

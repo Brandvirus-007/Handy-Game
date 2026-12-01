@@ -50,6 +50,8 @@ try {
       viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: lang === 'de' ? 'de-DE' : 'en-US',
     });
     const page = await ctx.newPage();
+    // Store shots look the same all year: a fixed date outside December (no advent calendar, no snow).
+    await page.clock.setFixedTime(new Date('2027-03-10T16:00:00'));
     const shot = async (name) => {
       // Store shots show the app as players see it: no transient toasts, no browser-demo notice.
       await page.evaluate(() => document.querySelectorAll('.toast, .demo-note').forEach((t) => t.remove()));

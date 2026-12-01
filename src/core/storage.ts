@@ -39,6 +39,8 @@ export interface LifetimeStats {
   bestLoop: number;
   bestCombo: number;
   bestWave: number;
+  /** Perfect circles over all runs. */
+  perfects: number;
 }
 
 export interface MissionState {
@@ -91,6 +93,8 @@ export interface SaveData {
   review: { last: number; count: number };
   /** The player was asked once whether they want the daily reminder. */
   reminderAsked: boolean;
+  /** Advent calendar of the December event: year and the doors opened. */
+  advent: { year: number; opened: number[] };
   /** Weekly event: week number, best event score and how many goals were reached. */
   weekly: { week: number; best: number; reached: number };
   /** Last picked mode and best scores of the extra modes. */
@@ -138,7 +142,7 @@ export const defaultSave = (): SaveData => ({
   chars: ['spark'],
   selected: 'spark',
   ach: {},
-  stats: { runs: 0, loops: 0, kills: 0, bossKills: 0, playTime: 0, shardsTotal: 0, bestLoop: 0, bestCombo: 0, bestWave: 0 },
+  stats: { runs: 0, loops: 0, kills: 0, bossKills: 0, playTime: 0, shardsTotal: 0, bestLoop: 0, bestCombo: 0, bestWave: 0, perfects: 0 },
   settings: defaultSettings(),
   tutorialDone: false,
   seenVersion: '',
@@ -151,6 +155,7 @@ export const defaultSave = (): SaveData => ({
   mastery: {},
   review: { last: 0, count: 0 },
   reminderAsked: false,
+  advent: { year: 0, opened: [] },
   campaign: [],
 });
 
@@ -161,7 +166,7 @@ const bool = (v: unknown, def: boolean): boolean => (typeof v === 'boolean' ? v 
 const str = (v: unknown, def: string): string => (typeof v === 'string' ? v : def);
 const oneOf = <T extends string>(v: unknown, allowed: readonly T[], def: T): T =>
   typeof v === 'string' && (allowed as readonly string[]).includes(v) ? (v as T) : def;
-const MISSION_TYPES: MissionType[] = ['kills', 'loops', 'wave', 'bigloop', 'boss', 'shards', 'pulse', 'runs', 'combo'];
+const MISSION_TYPES: MissionType[] = ['kills', 'loops', 'wave', 'bigloop', 'boss', 'shards', 'pulse', 'runs', 'combo', 'perfect'];
 const BOOSTER_IDS: BoosterId[] = ['shield', 'heart', 'charge', 'lucky', 'magnet', 'headstart'];
 
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
@@ -273,6 +278,12 @@ export function sanitize(raw: unknown): SaveData {
     ) as SaveData['mastery'],
     review: { last: num(obj(r.review).last, 0, 0), count: int(obj(r.review).count, 0, 0, 99) },
     reminderAsked: bool(r.reminderAsked, false),
+    advent: {
+      year: int(obj(r.advent).year, 0, 0, 9999),
+      opened: Array.isArray(obj(r.advent).opened)
+        ? [...new Set((obj(r.advent).opened as unknown[]).filter((v): v is number => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 24))]
+        : [],
+    },
     campaign: Array.isArray(r.campaign) ? r.campaign.slice(0, 60).map((v) => int(v, 0, 0, 3)) : [],
     weekly: { week: int(obj(r.weekly).week, 0), best: int(obj(r.weekly).best, 0), reached: int(obj(r.weekly).reached, 0, 0, 3) },
     modeBest: { blitz: int(obj(r.modeBest).blitz, 0), bosses: int(obj(r.modeBest).bosses, 0) },

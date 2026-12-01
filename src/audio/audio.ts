@@ -454,6 +454,11 @@ export class AudioEngine {
     this.tone(midiToFreq(76), 0.1, { type: 'triangle', vol: 0.07, glide: midiToFreq(69) });
   }
 
+  /** Perfect circle: a bright, rising bell chord. */
+  perfect(): void {
+    [0, 4, 7, 12].forEach((s, i) => this.tone(midiToFreq(76 + s), 0.45, { type: 'sine', vol: 0.07, when: i * 0.05, reverb: 0.6 }));
+  }
+
   purchase(): void {
     [0, 2, 4, 7, 9].forEach((s, i) => this.tone(midiToFreq(pentaNote(72, s)), 0.3, { type: 'triangle', vol: 0.09, when: i * 0.045, reverb: 0.5 }));
   }

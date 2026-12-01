@@ -25,7 +25,7 @@ Zieh mit dem Finger eine leuchtende Spur über den Bildschirm. Wenn sich die Spu
 LUMEN LOOP spielst du mit einem Daumen. Die Regeln hast du schnell raus. Nach jeder Welle suchst du dir ein Upgrade aus, deshalb läuft keine Runde wie die andere.
 
 SO SPIELT ES SICH
-Es gibt keinen Joystick und keine Knöpfe, du zeichnest einfach. Große Schleifen fangen viele Schatten, bringen dich aber auch nah an sie heran. Der Funke schwebt knapp über deinem Finger, damit du ihn immer siehst.
+Es gibt keinen Joystick und keine Knöpfe, du zeichnest einfach. Große Schleifen fangen viele Schatten, bringen dich aber auch nah an sie heran. Ziehst du eine Schleife fast wie mit dem Zirkel, gibt es Bonuspunkte. Der Funke schwebt knapp über deinem Finger, damit du ihn immer siehst.
 
 GEGNER
 12 Arten von Schatten und 6 Bosse. Scheren zerschneiden deine Spur, Wächter schützen andere Schatten, Geister werden unsichtbar. Die Hydra teilt sich in drei Köpfe, das Auge dreht einen Laserstrahl im Kreis, der Wirbel zieht dich an.
@@ -43,10 +43,10 @@ MODI
 Normal mit Bossen alle 5 Wellen, Blitz mit 3 Minuten auf Zeit und Bossjagd, bei der jede Welle ein Boss ist.
 
 FORTSCHRITT
-Eine tägliche Herausforderung, drei Tagesmissionen, ein Bonus für jeden Tag, an dem du spielst, Stufen bis 50 mit neuen Freischaltungen, eine Werkstatt für dauerhafte Verbesserungen, ein Lichtpass mit 30 Stufen pro Saison, Spur-Designs, ein Wochen-Event mit Bronze, Silber und Gold, Funken, die durchs Spielen aufsteigen, und 35 Erfolge. Mit Google Play Games gibt es Bestenlisten, und dein Fortschritt wird in deinem Google-Konto gesichert. Fordere Freunde mit einem Code heraus: Sie spielen genau deinen Lauf.
+Eine tägliche Herausforderung, drei Tagesmissionen, ein Bonus für jeden Tag, an dem du spielst, Stufen bis 50 mit neuen Freischaltungen, eine Werkstatt für dauerhafte Verbesserungen, ein Lichtpass mit 30 Stufen pro Saison, Spur-Designs, ein Wochen-Event mit Bronze, Silber und Gold, Funken, die durchs Spielen aufsteigen, und 36 Erfolge. Mit Google Play Games gibt es Bestenlisten, und dein Fortschritt wird in deinem Google-Konto gesichert. Fordere Freunde mit einem Code heraus: Sie spielen genau deinen Lauf.
 
 SONST NOCH
-6 Gebiete mit eigenem Hintergrund und eigener Musik: Nebel, glühende Risse, Licht unter Wasser, Polarlichter, ein ferner Strudel und Kristalle. Dein Licht erhellt die Umgebung. Musik und Sounds erzeugt das Spiel selbst. Nach jeder Runde siehst du deine nächsten Ziele. Auf Wunsch erinnert dich das Spiel, wenn du einen Tag lang nicht gespielt hast. Vibration, Spielen ohne Internet, und wenn du die App wechselst, pausiert das Spiel.
+6 Gebiete mit eigenem Hintergrund und eigener Musik: Nebel, glühende Risse, Licht unter Wasser, Polarlichter, ein ferner Strudel und Kristalle. Dein Licht erhellt die Umgebung. Musik und Sounds erzeugt das Spiel selbst. Nach jeder Runde siehst du deine nächsten Ziele. Im Dezember gibt es einen Adventskalender mit 24 Türchen. Auf Wunsch erinnert dich das Spiel, wenn du einen Tag lang nicht gespielt hast. Vibration, Spielen ohne Internet, und wenn du die App wechselst, pausiert das Spiel.
 
 Das Spiel ist kostenlos. Es enthält Werbung und freiwillige In-App-Käufe.
 ```
@@ -71,7 +71,7 @@ Drag a glowing trail across the screen. When the trail crosses itself, it forms 
 You play LUMEN LOOP with one thumb. The rules take a minute to pick up. After every wave you choose an upgrade, so no two runs play the same.
 
 HOW IT PLAYS
-There is no joystick and there are no buttons. You just draw. Big loops catch lots of shadows, but they also bring you close to them. The spark hovers just above your finger, so you can always see it.
+There is no joystick and there are no buttons. You just draw. Big loops catch lots of shadows, but they also bring you close to them. Draw a loop almost like with a compass and you get bonus points. The spark hovers just above your finger, so you can always see it.
 
 ENEMIES
 12 kinds of shadows and 6 bosses. Scissors cut your trail, wardens protect other shadows, ghosts turn invisible. The Hydra splits into three heads, the Eye sweeps a laser beam around the arena, and the Vortex pulls you in.
@@ -89,10 +89,10 @@ MODES
 Normal with a boss every 5 waves, Blitz with 3 minutes on the clock, and Boss Hunt, where every wave is a boss.
 
 PROGRESS
-A daily challenge, three daily missions, a bonus for every day you play, levels up to 50 with new unlocks, a workshop for permanent upgrades, a Light Pass with 30 tiers per season, trail designs, a weekly event with bronze, silver and gold, sparks that level up as you play them, and 35 achievements. With Google Play Games there are leaderboards, and your progress is saved to your Google account. Challenge friends with a code: they play exactly your run.
+A daily challenge, three daily missions, a bonus for every day you play, levels up to 50 with new unlocks, a workshop for permanent upgrades, a Light Pass with 30 tiers per season, trail designs, a weekly event with bronze, silver and gold, sparks that level up as you play them, and 36 achievements. With Google Play Games there are leaderboards, and your progress is saved to your Google account. Challenge friends with a code: they play exactly your run.
 
 ALSO
-6 regions with their own background and music: mist, glowing cracks, light under water, northern lights, a distant whirl and crystals. Your light brightens what is around it. The game makes its own music and sounds. After every run you see your next goals. If you like, the game reminds you when you have not played for a day. Vibration, offline play, and the game pauses when you switch apps.
+6 regions with their own background and music: mist, glowing cracks, light under water, northern lights, a distant whirl and crystals. Your light brightens what is around it. The game makes its own music and sounds. After every run you see your next goals. In December there is an advent calendar with 24 doors. If you like, the game reminds you when you have not played for a day. Vibration, offline play, and the game pauses when you switch apps.
 
 The game is free. It contains ads and optional in-app purchases.
 ```
@@ -237,4 +237,22 @@ EN: First release. Draw loops of light, catch the shadows and last as many waves
 • Daily reminder if you want one (can be turned off)
 • Light Pass: XP for playing and for daily missions
 • Lists no longer jump to the top when you claim something
+```
+
+## Versionshinweise 3.3.0
+
+**Deutsch:**
+```
+• Perfekter Kreis: +50 % Punkte für Schleifen wie mit dem Zirkel
+• Adventskalender mit 24 Türchen, Schnee im Hintergrund
+• Neue Spur „Schnee“ hinter Türchen 24
+• Neue Tagesmission und neuer Erfolg für perfekte Kreise
+```
+
+**English:**
+```
+• Perfect circle: +50% points for loops like drawn with a compass
+• Advent calendar with 24 doors, snow in the background
+• New Snow trail behind door 24
+• New daily mission and achievement for perfect circles
 ```

@@ -30,6 +30,8 @@ export interface SceneParams {
   arena: { x: number; y: number; scale: number; w: number; h: number } | null;
   /** The spark's own light in CSS pixels – null when no spark is shown. */
   light: { x: number; y: number; radius: number; strength: number; color: [number, number, number] } | null;
+  /** December: snow falls in the background. */
+  snow?: boolean;
 }
 
 export interface PostParams {
@@ -314,19 +316,24 @@ uniform vec3 uDustColor;
 uniform vec2 uDustVel;
 uniform vec4 uDustCfg;
 uniform float uDustSway;
+uniform float uSnow;
 ${NOISE}
 
-float dust(vec2 css, float cell, float size, float density, vec2 vel) {
+float specks(vec2 css, float cell, float size, float density, vec2 vel, float sway, float twinkle) {
   vec2 c = css - vel * uTime;
-  c.x += sin(c.y * 0.03 + uTime * 0.9) * uDustSway;
+  c.x += sin(c.y * 0.03 + uTime * 0.9) * sway;
   vec2 p = c / cell;
   vec2 id = floor(p);
   float h = hash12(id);
   if (h > density) return 0.0;
   vec2 off = (hash22(id) - 0.5) * 0.6;
   float d = length(fract(p) - 0.5 - off) * cell;
-  float tw = mix(1.0, 0.25 + 0.75 * pow(0.5 + 0.5 * sin(uTime * (0.7 + 2.0 * fract(h * 7.0)) + h * 50.0), 2.0), uDustCfg.w);
+  float tw = mix(1.0, 0.25 + 0.75 * pow(0.5 + 0.5 * sin(uTime * (0.7 + 2.0 * fract(h * 7.0)) + h * 50.0), 2.0), twinkle);
   return smoothstep(size, size * 0.2, d) * tw * (0.35 + 0.65 * fract(h * 13.0));
+}
+
+float dust(vec2 css, float cell, float size, float density, vec2 vel) {
+  return specks(css, cell, size, density, vel, uDustSway, uDustCfg.w);
 }
 
 void main() {
@@ -361,6 +368,12 @@ void main() {
     float s = dust(css + uPar * 6.0, uDustCfg.x, uDustCfg.y, uDustCfg.z, uDustVel)
             + 0.7 * dust(css + uPar * 16.0 + 97.0, uDustCfg.x * 1.8, uDustCfg.y * 1.3, uDustCfg.z * 0.7, uDustVel * 1.7);
     bg += uDustColor * s * 0.55;
+    // December: soft snow in two depths, lit by the light like the fog.
+    if (uSnow > 0.5) {
+      float sn = specks(css + uPar * 10.0, 60.0, 2.6, 0.45, vec2(4.0, 20.0), 10.0, 0.0)
+               + 0.7 * specks(css + uPar * 24.0 + 41.0, 104.0, 3.4, 0.32, vec2(-3.0, 32.0), 14.0, 0.0);
+      bg += vec3(0.82, 0.9, 1.0) * sn * 0.42;
+    }
     // Floor dots of the arena light up near light.
     if (uArena.w > 0.5) {
       vec2 wp = (css - uArena.xy) / uArena.z;
@@ -643,6 +656,7 @@ export class PostFx {
       gl.uniform2f(this.u(c, 'uDustVel'), d.vel[0], d.vel[1]);
       gl.uniform4f(this.u(c, 'uDustCfg'), d.cell, d.size, d.density, d.twinkle);
       gl.uniform1f(this.u(c, 'uDustSway'), d.sway);
+      gl.uniform1f(this.u(c, 'uSnow'), sc.snow ? 1 : 0);
       const ar = sc.arena;
       gl.uniform4f(this.u(c, 'uArena'), ar?.x ?? 0, ar?.y ?? 0, ar?.scale ?? 1, ar ? 1 : 0);
       gl.uniform2f(this.u(c, 'uArenaSize'), ar?.w ?? 0, ar?.h ?? 0);

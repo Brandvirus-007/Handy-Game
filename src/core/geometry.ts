@@ -103,6 +103,29 @@ export const segmentCircle = (
   ax: number, ay: number, bx: number, by: number, cx: number, cy: number, r: number,
 ): boolean => distPointSegment2(cx, cy, ax, ay, bx, by) <= r * r;
 
+/**
+ * How round a closed polygon is. `circularity` is 4πA/P² (1 for a circle, about 0.79 for a square),
+ * `radius` the mean distance of the points from the centroid and `spread` how much that distance
+ * varies (standard deviation / mean, 0 for a circle).
+ */
+export function roundness(poly: readonly Vec[]): { circularity: number; radius: number; spread: number } {
+  const n = poly.length;
+  if (n < 3) return { circularity: 0, radius: 0, spread: 1 };
+  const per = polygonPerimeter(poly);
+  const circularity = per > 0 ? (4 * Math.PI * polygonArea(poly)) / (per * per) : 0;
+  const c = polygonCentroid(poly);
+  let sum = 0;
+  let sum2 = 0;
+  for (const p of poly) {
+    const d = Math.hypot(p.x - c.x, p.y - c.y);
+    sum += d;
+    sum2 += d * d;
+  }
+  const mean = sum / n;
+  const spread = mean > 0 ? Math.sqrt(Math.max(0, sum2 / n - mean * mean)) / mean : 1;
+  return { circularity, radius: mean, spread };
+}
+
 /** Perimeter length of a closed polygon. */
 export function polygonPerimeter(poly: readonly Vec[]): number {
   let l = 0;

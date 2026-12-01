@@ -250,12 +250,14 @@ export interface RunStats {
   revives: number;
   time: number;
   flawlessStreak: number;
+  /** Loops that were a perfect circle. */
+  perfects: number;
 }
 
 export type KillSource = 'loop' | 'echo' | 'shockwave' | 'chain' | 'ember' | 'pulse' | 'orbit' | 'boss' | 'other';
 
 export type GameEvent =
-  | { type: 'loop'; poly: Vec[]; cx: number; cy: number; area: number; kills: number; combo: number; echo: boolean }
+  | { type: 'loop'; poly: Vec[]; cx: number; cy: number; area: number; kills: number; combo: number; echo: boolean; perfect: boolean }
   | { type: 'kill'; x: number; y: number; enemy: EnemyType; elite: boolean; r: number; score: number; source: KillSource }
   | { type: 'enemyHit'; x: number; y: number; enemy: EnemyType }
   | { type: 'playerHit'; x: number; y: number; hearts: number }

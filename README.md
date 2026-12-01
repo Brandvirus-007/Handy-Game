@@ -22,11 +22,13 @@ Berührst du einen Schatten selbst, kostet das ein Herz.
 - **12 Gegnertypen** (u. a. Wächter mit Schildaura, teleportierende Blinker, explodierende Bomber, Prellbälle und Geister) und **6 Bosse**:
   Schlund, Weberin, Zwillinge, Hydra, Auge und Wirbel. Alle fünf Wellen kommt ein Boss, mit jedem Durchgang stärker.
 - **31 Upgrades** mit Synergien (davon 4 legendäre Fusionen), **10 Funken** (zwei Premium, einer exklusiv im Shop, der Sonnenkern ab Stufe 50) und **6 Gebiete** mit eigener Farbwelt.
-- **Fortschritt:** Lichtstufen mit Stufenpfad (Funken, Upgrades und Werkstatt-Ränge werden bis Stufe 50 freigeschaltet), Etappen, 3 Tagesmissionen, 7-Tage-Bonus, Werkstatt mit 10 Verbesserungen, Booster, 35 Erfolge, tägliche Herausforderung, Wochen-Event mit Bronze/Silber/Gold.
-- **Lichtpass:** 28-Tage-Saisons mit 30 Stufen, Gratis- und Premium-Belohnungen (`light_pass`, 4,99 €), dazu 7 Spur-Designs. Pass-EP gibt es fürs Spielen, nicht für die Punktzahl: 10 + 4 pro Welle (höchstens 100 pro Runde), 40 pro Tagesmission, 60 für den Missionsbonus; 250 EP pro Stufe.
+- **Fortschritt:** Lichtstufen mit Stufenpfad (Funken, Upgrades und Werkstatt-Ränge werden bis Stufe 50 freigeschaltet), Etappen, 3 Tagesmissionen, 7-Tage-Bonus, Werkstatt mit 10 Verbesserungen, Booster, 36 Erfolge, tägliche Herausforderung, Wochen-Event mit Bronze/Silber/Gold.
+- **Lichtpass:** 28-Tage-Saisons mit 30 Stufen, Gratis- und Premium-Belohnungen (`light_pass`, 4,99 €), dazu 8 Spur-Designs. Pass-EP gibt es fürs Spielen, nicht für die Punktzahl: 10 + 4 pro Welle (höchstens 100 pro Runde), 40 pro Tagesmission, 60 für den Missionsbonus; 250 EP pro Stufe.
 - **Kampagne:** 60 Level in 6 Welten mit festen Wellenplänen, Sonderregeln und einem Boss am Ende jeder Welt. Pro Level bis zu 3 Sterne (geschafft, höchstens ein Treffer, Punkteziel).
 - **Modi:** Normal, Blitz (3 Minuten auf Punkte, ab Stufe 5) und Bossjagd (jede Welle ein Boss, ab Stufe 12).
 - **Funken-Meisterschaft** (10 Stufen pro Funke, +1 % Punkte und Splitter pro Stufe) und **Freunde herausfordern** per Code (gleicher Lauf, gleicher Funke, ohne Booster).
+- **Perfekter Kreis:** Eine Schleife, die fast wie mit dem Zirkel gezogen ist (Rundheit 4πA/P² ≥ 0,9, Radius gleichmäßig, nicht zu klein) und etwas fängt, bringt +50 % Punkte, mit eigenem Effekt, eigener Tagesmission und dem Erfolg „Zirkel“.
+- **Frostnacht (jeden Dezember):** Adventskalender mit 24 Türchen (verpasste bis Silvester nachholbar), Schnee im Hintergrund, die Spur „Schnee“ hinter Türchen 24 und ein passender Erinnerungstext.
 - **Nächste Ziele:** Nach jeder Runde zeigt das Spiel die zwei nächsten Ziele, die in Reichweite sind (Rekord, Etappe, Pass-Stufe, Tagesmission, Wochen-Medaille oder eine Stufe mit Freischaltung), mit Fortschrittsbalken und was noch fehlt.
 - **Tägliche Erinnerung (freiwillig):** Nach der dritten Runde fragt das Spiel einmal, ob es erinnern soll; danach in den Einstellungen abschaltbar. Eine lokale Benachrichtigung etwa einen Tag nach der letzten Runde (10 bis 20:30 Uhr), keine exakten Wecker, keine Daten nach außen.
 - **Bewertung im Spiel:** Nach einem neuen Rekord fragt die App über Googles In-App-Review nach einer Bewertung (höchstens dreimal, mit 30 Tagen Abstand).
@@ -68,7 +70,7 @@ Danach startet LUMEN LOOP als Vollbild-App und funktioniert auch offline.
 ```bash
 npm install
 npm run dev          # Dev-Server (auch im WLAN erreichbar → am Handy testen)
-npm test             # 123 Unit-, Simulations- & Plattformtests (u. a. ein Bot, der 5 Bosse besiegt, und alle 60 Kampagnen-Level)
+npm test             # 143 Unit-, Simulations- & Plattformtests (u. a. ein Bot, der 5 Bosse besiegt, und alle 60 Kampagnen-Level)
 npm run build        # Produktions-Build nach dist/ (inkl. Service Worker)
 npm run smoke        # Browser-Smoke-Test auf emuliertem Pixel 7 (benötigt den Build)
 npm run build:single # Alles in einer einzigen HTML-Datei (dist-single/)

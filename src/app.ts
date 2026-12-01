@@ -18,9 +18,10 @@ import { levelUnlocked, recordLevel } from './economy/campaign';
 import { cloudLabel, compareProgress, mergeForImport, packCloud, unpackCloud, type CloudSave } from './economy/cloud';
 import { nextGoals, type Goal } from './economy/goals';
 import { reminderTime } from './economy/reminder';
+import { ensureAdvent, isFrostnacht, openDoor } from './economy/advent';
 import { getUpgrade } from './game/upgrades';
 import { dailySetup, type DailySetup } from './game/modifiers';
-import type { AchievementId } from './game/achievements';
+import { PERFECTS_FOR_ACHIEVEMENT, type AchievementId } from './game/achievements';
 import type { BossType, CharacterId, GameEvent, MetaId, ModifierId, UpgradeId } from './game/types';
 import { Renderer, type ArenaRect } from './render/renderer';
 import { Fx } from './render/fx';
@@ -252,6 +253,8 @@ export class App {
     ensureMissions(this.save.data, localDateKey());
     ensureSeason(this.save.data, localDateKey());
     ensureWeek(this.save.data, localDateKey());
+    ensureAdvent(this.save.data, localDateKey());
+    this.updateSeason();
     this.save.save();
     this.startDemo();
     this.ui.showMenu();
@@ -304,6 +307,8 @@ export class App {
     ensureMissions(this.save.data, localDateKey());
     ensureSeason(this.save.data, localDateKey());
     ensureWeek(this.save.data, localDateKey());
+    ensureAdvent(this.save.data, localDateKey());
+    this.updateSeason();
     this.save.save();
     if (this.state === 'menu') this.offerDailyLogin();
   }
@@ -377,6 +382,7 @@ export class App {
     this.fx.settings.density = this.lowQuality ? 0.55 : 1;
     document.body.classList.toggle('reduced', st.reducedMotion);
     this.updatePostFx();
+    this.updateSeason();
     const lang = st.lang === 'auto' ? detectLang() : st.lang;
     if (lang !== this.lang) {
       this.lang = lang;
@@ -800,6 +806,8 @@ export class App {
     st.bestLoop = Math.max(st.bestLoop, r.bestLoop);
     st.bestCombo = Math.max(st.bestCombo, r.maxCombo);
     st.bestWave = Math.max(st.bestWave, r.wavesCleared);
+    st.perfects += r.perfects;
+    if (st.perfects >= PERFECTS_FOR_ACHIEVEMENT) this.unlock('perfect');
     s.bank += r.shards;
     s.ads.runsSinceInterstitial++;
 
@@ -869,6 +877,7 @@ export class App {
       shards: r.shards,
       pulses: r.pulses,
       maxCombo: r.maxCombo,
+      perfects: r.perfects,
     });
 
     if (r.score >= 10000) this.unlock('score10k');
@@ -1297,6 +1306,28 @@ export class App {
     void this.cloudCheck();
   }
 
+  // ───────────────────────── Frostnacht (December) ─────────────────────────
+
+  /** Snow falls in December (not with reduced motion). */
+  private updateSeason(): void {
+    this.renderer.snow = isFrostnacht(localDateKey()) && !this.save.data.settings.reducedMotion;
+  }
+
+  openAdventDoor(n: number): boolean {
+    const s = this.save.data;
+    const r = openDoor(s, n, localDateKey());
+    if (!r) {
+      this.audio.denied();
+      return false;
+    }
+    this.save.save();
+    this.audio.purchase();
+    this.haptics.buzz([20, 30, 40]);
+    const text = [rewardText(r), r.trail ? t('trail.' + r.trail as I18nKey) : ''].filter(Boolean).join(' · ');
+    this.ui.toast(t('advent.door', { n }), text, r.diamonds ? 'gem' : r.trail ? 'trail' : 'shard');
+    return true;
+  }
+
   // ───────────────────────── Daily reminder ─────────────────────────
 
   /** Plans the one reminder for about a day from now (when the player switched it on). */
@@ -1304,7 +1335,8 @@ export class App {
     const s = this.save.data;
     if (!this.platform.remindersSupported || !s.settings.reminder) return;
     const at = reminderTime(new Date());
-    const body = s.best > 0 && at.getDate() % 2 === 0 ? t('reminder.body2', { n: fmt(s.best) }) : t('reminder.body1');
+    const advent = at.getMonth() === 11 && at.getDate() <= 24;
+    const body = advent ? t('reminder.advent') : s.best > 0 && at.getDate() % 2 === 0 ? t('reminder.body2', { n: fmt(s.best) }) : t('reminder.body1');
     void this.platform.scheduleReminder({ at, title: 'LUMEN LOOP', body, channel: t('reminder.channel'), channelDesc: t('reminder.channelDesc') });
   }
 
@@ -1555,6 +1587,7 @@ export class App {
       parY: w ? (w.py / w.h) * 2 - 1 : 0,
       arena: w && this.state !== 'menu' ? { x: ax, y: ay, scale: r.scale, w: r.worldW, h: r.worldH } : null,
       light: w && w.alive ? { x: ax + w.px * r.scale, y: ay + w.py * r.scale, radius: 120 * r.scale, strength: 0.5, color: rgb } : null,
+      snow: r.snow,
     };
     this.post!.render({ bloom: 1.25, aberration: this.fx.aberration, tint, waves, scene }, r.dpr);
   }
@@ -1700,6 +1733,11 @@ export class App {
         case 'loop':
           this.audio.loop(e.kills, e.combo, e.echo);
           if (e.kills > 0) this.haptics.buzz(Math.min(45, 12 + e.kills * 5));
+          if (e.perfect) {
+            this.audio.perfect();
+            // The very first perfect circle explains itself once.
+            if (this.save.data.stats.perfects === 0 && w.run.perfects === 1 && !w.opts.tutorial) this.ui.toast(t('perfect.title'), t('perfect.tip'), 'target');
+          }
           this.unlock('first_loop');
           if (e.kills >= 5) this.unlock('multi5');
           if (e.kills >= 10) this.unlock('multi10');

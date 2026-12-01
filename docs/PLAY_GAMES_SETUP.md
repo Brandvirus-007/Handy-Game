@@ -38,7 +38,7 @@ Unter **Bestenlisten** fünf Listen anlegen (Sortierung: höher ist besser) und 
 
 ## 4. Erfolge anlegen
 
-Unter **Erfolge** diese 35 Erfolge anlegen und die IDs in `src/platform/games-ids.ts` bei
+Unter **Erfolge** diese 36 Erfolge anlegen und die IDs in `src/platform/games-ids.ts` bei
 `ACHIEVEMENT_IDS` eintragen, zum Beispiel `first_loop: 'CgkI…'`. Fehlende Einträge werden einfach übersprungen.
 
 | Schlüssel | Name (DE) | Beschreibung (DE) | Name (EN) |
@@ -78,6 +78,7 @@ Unter **Erfolge** diese 35 Erfolge anlegen und die IDs in `src/platform/games-id
 | `master` | Meister des Lichts | Bring einen Funken auf Meisterschaft 10. | Master of Light |
 | `campaign` | Weltenbummler | Schaffe alle 60 Level der Kampagne. | World Traveller |
 | `allstars` | Sternenhimmel | Hol in allen 60 Leveln 3 Sterne. | Starry Sky |
+| `perfect` | Zirkel | Zieh 25 perfekte Kreise. | Compass |
 
 ## 5. Cloud-Speicherstand einschalten
 

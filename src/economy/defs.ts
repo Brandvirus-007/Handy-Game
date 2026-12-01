@@ -159,7 +159,7 @@ export const LOGIN_REWARDS: Reward[] = [
 
 // ───────────────────────── Missions ─────────────────────────
 
-export type MissionType = 'kills' | 'loops' | 'wave' | 'bigloop' | 'boss' | 'shards' | 'pulse' | 'runs' | 'combo';
+export type MissionType = 'kills' | 'loops' | 'wave' | 'bigloop' | 'boss' | 'shards' | 'pulse' | 'runs' | 'combo' | 'perfect';
 
 export interface MissionTemplate {
   type: MissionType;
@@ -180,6 +180,7 @@ export const MISSION_TEMPLATES: MissionTemplate[] = [
   { type: 'pulse', targets: [4, 8, 12], reward: { coins: 120 }, max: false },
   { type: 'runs', targets: [3, 4, 5], reward: { coins: 120 }, max: false },
   { type: 'combo', targets: [4, 6, 9], reward: { diamonds: 3 }, max: true },
+  { type: 'perfect', targets: [1, 2, 3], reward: { diamonds: 3 }, max: false },
 ];
 
 export const MISSIONS_PER_DAY = 3;
@@ -222,4 +223,5 @@ export const ACHIEVEMENT_DIAMONDS: Record<string, number> = {
   master: 50,
   campaign: 60,
   allstars: 150,
+  perfect: 15,
 };

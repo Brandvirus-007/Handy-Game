@@ -54,6 +54,13 @@ export class Renderer {
    * behind the arena and skips its own nebula and floor dots.
    */
   gpuBackground = false;
+  /** December: snow falls in the background. */
+  get snow(): boolean {
+    return this.bg.snow;
+  }
+  set snow(on: boolean) {
+    this.bg.snow = on;
+  }
 
   get biomeIndex(): number {
     return this.biome;
@@ -617,8 +624,35 @@ export class Renderer {
         ctx.stroke();
       }
     }
+    if (design?.style === 'sparkle') this.drawSnowflakes(w, p, coreColor);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
+  }
+
+  /** Snowflake trail: small six-armed flakes glitter along the trail. */
+  private drawSnowflakes(w: World, p: FrameParams, color: string): void {
+    const { ctx } = this;
+    const pts = w.trail.points;
+    const n = pts.length;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.1;
+    for (let s = 4; s < n; s += 8) {
+      const fade = clamp(1 - (w.time - pts[s].t) / w.trail.life, 0, 1);
+      const tw = 0.5 + 0.5 * Math.sin(p.time * 5 + s * 1.7);
+      const a = fade * tw * (0.3 + 0.7 * (s / n));
+      if (a < 0.06) continue;
+      const r = 2.2 + 1.4 * tw;
+      const rot = s * 0.9 + p.time * 0.8;
+      ctx.globalAlpha = a;
+      ctx.beginPath();
+      for (let k = 0; k < 3; k++) {
+        const c = Math.cos(rot + (k * Math.PI) / 3) * r;
+        const si = Math.sin(rot + (k * Math.PI) / 3) * r;
+        ctx.moveTo(pts[s].x + c, pts[s].y + si);
+        ctx.lineTo(pts[s].x - c, pts[s].y - si);
+      }
+      ctx.stroke();
+    }
   }
 
   private drawPlayer(w: World, p: FrameParams): void {

@@ -41,6 +41,7 @@ import type { SaveData } from '../core/storage';
 import type { LeaderboardKey } from '../platform/games-ids';
 import type { TopScores } from '../platform/games';
 import type { Goal } from '../economy/goals';
+import { ADVENT_DOORS, ADVENT_REWARDS, doorsOpenUntil, doorsReady, isFrostnacht, canOpenDoor, type AdventReward } from '../economy/advent';
 import { Hud } from './hud';
 
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -321,6 +322,7 @@ export class UI {
         <div class="logo"><h1><span>LUMEN</span><span>LOOP</span></h1><p>${t('app.tagline')}</p></div>
         <button class="char-chip" data-act="sparks">${orb(s.selected)}<span>${t(`char.${s.selected}.name` as I18nKey)}</span></button>
         <button class="btn primary" data-act="play">${icon('play', 22)}${t('menu.play')}</button>
+        ${this.adventBar()}
         <div class="feature-row">${this.campaignCard()}${this.passBar()}</div>
         <div class="grid3">
           <button class="btn" data-act="missions">${icon('target', 24)}${t('menu.missions')}${missions ? `<span class="count">${missions}</span>` : ''}</button>
@@ -351,7 +353,75 @@ export class UI {
         else if (act === 'levels') this.showLevels();
         else if (act === 'pass') this.showPass();
         else if (act === 'campaign') this.showCampaign();
+        else if (act === 'advent') this.showAdvent();
         else if (act === 'install') this.app.install();
+      },
+    });
+  }
+
+  // ───────────────────────── Frostnacht (December) ─────────────────────────
+
+  /** Menu entry of the advent calendar – only in December. */
+  private adventBar(): string {
+    const today = localDateKey();
+    if (!isFrostnacht(today)) return '';
+    const s = this.app.save.data;
+    const ready = doorsReady(s, today);
+    const until = doorsOpenUntil(today);
+    const sub =
+      ready === 1
+        ? t('advent.readyOne')
+        : ready > 1
+          ? t('advent.readyMany', { n: ready })
+          : until < ADVENT_DOORS
+            ? t('advent.next', { n: until + 1 })
+            : t('advent.done');
+    return `<button class="advent-bar" data-act="advent">
+      <span class="ab-ico">${icon('frost', 22)}</span>
+      <span class="ab-body"><span class="ab-name">${t('advent.title')}</span><span class="ab-sub">${esc(sub)}</span></span>
+      ${ready ? `<span class="count">${ready}</span>` : ''}
+    </button>`;
+  }
+
+  private adventRewardHtml(r: AdventReward): string {
+    if (r.trail) return `<span class="pr-trail">${icon('trail', 13)}${esc(t(`trail.${r.trail}` as I18nKey))}</span>`;
+    return r.coins ? this.price('coins', r.coins) : this.price('diamonds', r.diamonds ?? 0);
+  }
+
+  /** The calendar: 24 doors, today's and missed ones can be opened. */
+  showAdvent(justOpened = 0): void {
+    const s = this.app.save.data;
+    const today = localDateKey();
+    const until = doorsOpenUntil(today);
+    const doors = Array.from({ length: ADVENT_DOORS }, (_, i) => i + 1)
+      .map((n) => {
+        const opened = s.advent.opened.includes(n);
+        const can = canOpenDoor(s, n, today);
+        const cls = opened ? 'opened' : can ? 'ready' : 'locked';
+        const inner = opened
+          ? `<span class="dn">${n}</span><span class="dr">${this.adventRewardHtml(ADVENT_REWARDS[n - 1])}</span>`
+          : `<span class="dn">${n}</span>${can ? '' : `<span class="dl">${icon('lock', 12)}</span>`}`;
+        return `<button class="door ${cls} ${n === ADVENT_DOORS ? 'last' : ''} ${n === justOpened ? 'just' : ''}" data-act="door" data-n="${n}" ${can ? '' : 'disabled'}
+          aria-label="${t('advent.door', { n })}">${inner}</button>`;
+      })
+      .join('');
+    const last = ADVENT_REWARDS[ADVENT_DOORS - 1];
+    const html = `${this.backBar(t('advent.title'))}
+      <div class="screen-inner top">
+        <p class="hint advent-desc">${t('advent.desc')}</p>
+        <div class="advent-grid">${doors}</div>
+        <div class="panel advent-24"><span class="swatch sparkle" style="--g:#8fd3ff;--c:#eaf7ff"></span>
+          <span>${t('advent.door24', { n: last.diamonds ?? 0 })}</span></div>
+        ${until >= ADVENT_DOORS && doorsReady(s, today) === 0 ? `<p class="hint">${t('advent.done')}</p>` : ''}
+      </div>`;
+    this.open('advent', html, {
+      onAction: (act, btn) => {
+        if (this.walletAction(act)) return;
+        if (act === 'back') this.back();
+        else if (act === 'door') {
+          const n = Number(btn.dataset.n);
+          if (this.app.openAdventDoor(n)) this.showAdvent(n);
+        }
       },
     });
   }
@@ -885,7 +955,7 @@ export class UI {
           ? `<span class="tstate">${t('common.select')}</span>`
           : tr.price > 0
             ? `<span class="tstate">${this.gemCost(tr.price, true)}</span>`
-            : `<span class="tstate locked">${icon('lock', 12)}${t('pass.title')}</span>`;
+            : `<span class="tstate locked">${icon('lock', 12)}${t(tr.from === 'advent' ? 'advent.title' : 'pass.title')}</span>`;
       const disabled = !owned && tr.price <= 0;
       return `<button class="trail-tile ${on ? 'on' : ''}" data-act="trail" data-id="${tr.id}" ${disabled ? 'disabled' : ''}>
         <span class="swatch ${tr.style}" style="--g:${glow};--c:${core};--a:${tr.alt ?? glow}"></span>
