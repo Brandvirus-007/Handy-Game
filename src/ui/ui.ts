@@ -213,6 +213,17 @@ export class UI {
     this.bannerTimer = window.setTimeout(() => (this.banner.className = ''), duration);
   }
 
+  /** Boss entrance card: small kicker, the boss's name, a line of light and how to beat it. */
+  showBossCard(kicker: string, name: string, hint: string, duration = 3200): void {
+    this.banner.className = '';
+    this.banner.innerHTML = `<div class="b-kicker">${esc(kicker)}</div><div class="b-title">${esc(name)}</div><div class="b-rule"></div><div class="b-sub">${esc(hint)}</div>`;
+    void this.banner.offsetWidth;
+    this.banner.className = 'show boss bosscard';
+    this.banner.style.setProperty('--banner-time', `${duration}ms`);
+    clearTimeout(this.bannerTimer);
+    this.bannerTimer = window.setTimeout(() => (this.banner.className = ''), duration);
+  }
+
   clearBanner(): void {
     this.banner.className = '';
   }
@@ -1685,6 +1696,30 @@ export class UI {
 
   // ───────────────────────── Game over ─────────────────────────
 
+  /** The share picture in full size before sharing. */
+  private showMomentPreview(): void {
+    const wrap = document.createElement('div');
+    wrap.className = 'dialog-wrap';
+    wrap.innerHTML = `<div class="dialog moment-preview"><div class="mp-img"><div class="spinner"></div></div>
+      <div class="grid2"><button class="btn ghost" data-act="close">${t('common.close')}</button>
+      <button class="btn primary" data-act="share">${icon('share', 18)}${t('moment.share')}</button></div></div>`;
+    wrap.addEventListener('click', (e) => {
+      const act = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act;
+      if (act === 'close' || e.target === wrap) {
+        this.app.audio.uiBack();
+        wrap.remove();
+      } else if (act === 'share') {
+        this.app.audio.uiClick();
+        void this.app.shareMoment();
+      }
+    });
+    document.body.appendChild(wrap);
+    void this.app.momentCard().then((url) => {
+      const box = wrap.querySelector('.mp-img');
+      if (box && url) box.innerHTML = `<img src="${url}" alt="">`;
+    });
+  }
+
   /** "Next goals" on the result screen: name, reward, progress bar and what is still missing. */
   private goalsPanel(goals: Goal[]): string {
     if (!goals.length) return '';
@@ -1790,6 +1825,14 @@ export class UI {
           ${r.canDouble ? `<button class="btn double" data-act="double">${icon('ad', 20)}<span class="col"><b>${t('over.double')}</b><small>${t('over.doubleSub', { n: fmt(r.shards) })}</small></span></button>` : ''}
         </div>
         ${
+          r.moment
+            ? `<div class="panel moment">
+          <button class="m-photo" data-act="momentview" aria-label="${esc(t('moment.title'))}"><img src="${r.moment.image}" alt=""></button>
+          <div class="m-body"><h3>${t('moment.title')}</h3><p>${esc(r.moment.caption)}</p>
+            <button class="btn small" data-act="momentshare">${icon('share', 16)}${t('moment.share')}</button></div></div>`
+            : ''
+        }
+        ${
           r.campaign
             ? `<div class="panel level-result ${r.campaign.victory ? 'won' : 'lost'}">
           ${this.stars(r.campaign.stars.filter(Boolean).length, 30)}
@@ -1833,6 +1876,16 @@ export class UI {
         if (act === 'share') {
           this.app.audio.uiClick();
           void this.app.shareRun();
+          return;
+        }
+        if (act === 'momentshare') {
+          this.app.audio.uiClick();
+          void this.app.shareMoment();
+          return;
+        }
+        if (act === 'momentview') {
+          this.app.audio.uiClick();
+          this.showMomentPreview();
           return;
         }
         if (act === 'double') {

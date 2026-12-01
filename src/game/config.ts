@@ -50,7 +50,7 @@ export const TUNING = {
     passive: 0.022,
   },
   shield: { regen: [0, 25, 20, 15] as const },
-  spawn: { warn: 0.9, bossWarn: 1.6, minPlayerDist: 140, edgeInset: 22 },
+  spawn: { warn: 0.9, bossWarn: 2.2, minPlayerDist: 140, edgeInset: 22 },
   wave: {
     breakDelay: 1.3,
     startDelay: 1.6,

@@ -291,6 +291,19 @@ export class NativePlatform implements Platform {
     }
   }
 
+  async shareImage(dataUrl: string, text: string, fileName: string): Promise<ShareResult> {
+    try {
+      const { Filesystem, Directory } = await import('@capacitor/filesystem');
+      // The share sheet needs a real file: write it to the app's cache (no storage permission needed).
+      const file = await Filesystem.writeFile({ path: fileName, data: dataUrl.slice(dataUrl.indexOf(',') + 1), directory: Directory.Cache });
+      const { Share } = await import('@capacitor/share');
+      await Share.share({ text, files: [file.uri] });
+      return 'shared';
+    } catch {
+      return 'failed';
+    }
+  }
+
   async requestReview(): Promise<void> {
     try {
       await registerPlugin<{ request(): Promise<void> }>('InAppReview').request();

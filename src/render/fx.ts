@@ -1,7 +1,7 @@
 import { TAU, noise1, type Vec } from '../core/math';
 import { polygonPerimeter } from '../core/geometry';
 import { t } from '../core/i18n';
-import { COLORS, ENEMIES, TWIN_COLORS } from '../game/config';
+import { BOSS_TYPES, COLORS, ENEMIES, TUNING, TWIN_COLORS } from '../game/config';
 import type { GameEvent } from '../game/types';
 import { drawGlow } from './sprites';
 import { lighten, rgba } from './color';
@@ -87,6 +87,10 @@ export class Fx {
   calm = false;
   /** Distortion rings for the WebGL light filter (world coordinates). */
   waves: { x: number; y: number; age: number; life: number; maxR: number; strength: number }[] = [];
+  /** Boss entrance: light streaming into the point where the boss is about to appear. */
+  private implosions: { x: number; y: number; color: string; t: number; total: number; acc: number }[] = [];
+  /** Boss defeat: beams of light breaking out. */
+  private rays: { x: number; y: number; color: string; life: number; maxLife: number; seed: number }[] = [];
   /** Colour split after hits (0..1), read by the light filter. */
   aberration = 0;
   private lastScoreText = -1;
@@ -394,10 +398,24 @@ export class Fx {
       case 'waveClear':
         this.flash(this.playerColor, 0.12);
         break;
-      case 'bossSpawn':
-        this.ring(e.x, e.y, COLORS.danger, 10, 200, 0.9, 5);
-        this.shake(0.6);
+      case 'spawnWarn':
+        if (!this.calm && BOSS_TYPES.includes(e.enemy)) {
+          const color = e.enemy === 'twin' ? TWIN_COLORS[0] : ENEMIES[e.enemy].color;
+          this.implosions.push({ x: e.x, y: e.y, color, t: 0, total: TUNING.spawn.bossWarn, acc: 0 });
+        }
         break;
+      case 'bossSpawn': {
+        // Arrival: a pressure wave rolls out, the picture bends, the screen jolts.
+        const color = e.boss === 'twins' ? TWIN_COLORS[0] : ENEMIES[e.boss].color;
+        this.ring(e.x, e.y, COLORS.danger, 10, 200, 0.9, 5);
+        this.ring(e.x, e.y, color, 24, 300, 1.1, 3);
+        this.distort(e.x, e.y, 1.1, 0.8, 360);
+        this.burst(e.x, e.y, color, 36, 320, 0.9, 5);
+        this.flash(color, 0.16);
+        this.shake(0.75);
+        this.stop(0.1);
+        break;
+      }
       case 'bossPhase':
         this.ring(e.x, e.y, '#ffffff', 20, 160, 0.6, 4);
         this.burst(e.x, e.y, '#ffffff', 26, 260, 0.6, 5);
@@ -410,6 +428,7 @@ export class Fx {
         for (let i = 0; i < 4; i++) this.ring(e.x, e.y, i % 2 ? '#ffffff' : this.playerColor, 10, 120 + i * 70, 0.7 + i * 0.25, 5);
         this.burst(e.x, e.y, '#ffffff', 60, 420, 1.2, 7);
         this.burst(e.x, e.y, COLORS.shard, 40, 300, 1.4, 6);
+        if (!this.calm) this.rays.push({ x: e.x, y: e.y, color: this.playerColor, life: 1.2, maxLife: 1.2, seed: Math.random() * TAU });
         this.flash('#ffffff', 0.38);
         this.shake(1);
         this.stop(0.35);
@@ -487,9 +506,49 @@ export class Fx {
       this.bolts[i].life -= dt;
       if (this.bolts[i].life <= 0) this.bolts.splice(i, 1);
     }
+    this.updateImplosions(dt);
+    for (let i = this.rays.length - 1; i >= 0; i--) {
+      this.rays[i].life -= dt;
+      if (this.rays[i].life <= 0) this.rays.splice(i, 1);
+    }
     this.trauma = Math.max(0, this.trauma - dt * 1.7);
     this.screenFlash = Math.max(0, this.screenFlash - dt * 2.2);
     this.damagePulse = Math.max(0, this.damagePulse - dt * 1.5);
+  }
+
+  /** Streaks of light pulled into a boss spawn point, faster and denser as the boss gets closer. */
+  private updateImplosions(dt: number): void {
+    for (let i = this.implosions.length - 1; i >= 0; i--) {
+      const im = this.implosions[i];
+      im.t += dt;
+      if (im.t >= im.total) {
+        this.implosions.splice(i, 1);
+        continue;
+      }
+      const k = im.t / im.total;
+      im.acc += dt * (36 + 110 * k) * this.settings.density * (this.settings.reducedMotion ? 0.4 : 1);
+      while (im.acc >= 1) {
+        im.acc -= 1;
+        const p = this.spawn();
+        if (!p) break;
+        const a = Math.random() * TAU;
+        const r = 150 + Math.random() * 90 - 70 * k;
+        const dur = 0.55 - 0.2 * k;
+        p.kind = Kind.Streak;
+        p.x = im.x + Math.cos(a) * r;
+        p.y = im.y + Math.sin(a) * r;
+        p.vx = (-Math.cos(a) * r) / dur;
+        p.vy = (-Math.sin(a) * r) / dur;
+        p.life = p.maxLife = dur;
+        p.size = 3;
+        p.size2 = 0;
+        p.drag = 0;
+        p.color = im.color;
+        p.width = 1.5;
+        p.rot = 0;
+        p.spin = 0;
+      }
+    }
   }
 
   /** Screen-space shake offset in CSS pixels. */
@@ -510,6 +569,8 @@ export class Fx {
     this.damagePulse = 0;
     this.waves.length = 0;
     this.aberration = 0;
+    this.implosions.length = 0;
+    this.rays.length = 0;
   }
 
   /** Loop fill flashes – drawn below enemies so the caught shadows stay readable. */
@@ -588,8 +649,32 @@ export class Fx {
       ctx.globalAlpha = k * 0.25;
       ctx.stroke();
     }
+    for (const r of this.rays) this.drawRays(ctx, r);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /** Nine beams of light turning slowly and fading as they grow. */
+  private drawRays(ctx: CanvasRenderingContext2D, r: { x: number; y: number; color: string; life: number; maxLife: number; seed: number }): void {
+    const k = r.life / r.maxLife;
+    const grow = 1 - k;
+    const len = 60 + 480 * Math.sqrt(grow);
+    const g = ctx.createRadialGradient(r.x, r.y, 0, r.x, r.y, len);
+    g.addColorStop(0, rgba(lighten(r.color, 0.4), 0.55 * k));
+    g.addColorStop(1, rgba(r.color, 0));
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    const n = 9;
+    for (let i = 0; i < n; i++) {
+      const a = r.seed + (i / n) * TAU + grow * 0.5;
+      const w = 0.05 + 0.03 * Math.sin(i * 2.3);
+      ctx.moveTo(r.x, r.y);
+      ctx.lineTo(r.x + Math.cos(a - w) * len, r.y + Math.sin(a - w) * len);
+      ctx.lineTo(r.x + Math.cos(a + w) * len, r.y + Math.sin(a + w) * len);
+      ctx.closePath();
+    }
+    ctx.fill();
   }
 
   drawTexts(ctx: CanvasRenderingContext2D): void {

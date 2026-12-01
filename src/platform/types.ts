@@ -21,7 +21,7 @@ export interface CompletedPurchase {
   finish(): Promise<void>;
 }
 
-export type ShareResult = 'shared' | 'copied' | 'failed';
+export type ShareResult = 'shared' | 'copied' | 'saved' | 'failed';
 
 export type PurchaseOutcome = 'ok' | 'cancelled' | 'pending' | 'error' | 'unavailable';
 
@@ -56,6 +56,8 @@ export interface Platform {
   exitApp(): void;
   /** Shares a text (system share sheet; falls back to copying it). */
   share(text: string): Promise<ShareResult>;
+  /** Shares a JPEG image (data URL) with a text; the browser saves it when it cannot share files. */
+  shareImage(dataUrl: string, text: string, fileName: string): Promise<ShareResult>;
   /** Asks Google Play for its in-app rating dialog (Google decides whether it shows). */
   requestReview(): Promise<void>;
 

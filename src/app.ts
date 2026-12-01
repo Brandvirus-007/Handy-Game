@@ -19,6 +19,7 @@ import { cloudLabel, compareProgress, mergeForImport, packCloud, unpackCloud, ty
 import { nextGoals, type Goal } from './economy/goals';
 import { reminderTime } from './economy/reminder';
 import { ensureAdvent, isFrostnacht, openDoor } from './economy/advent';
+import { composeMomentCard } from './ui/moment';
 import { getUpgrade } from './game/upgrades';
 import { dailySetup, type DailySetup } from './game/modifiers';
 import { PERFECTS_FOR_ACHIEVEMENT, type AchievementId } from './game/achievements';
@@ -109,7 +110,11 @@ export interface RunResult {
   canDouble: boolean;
   /** What the player can reach next (closest first). */
   goals: Goal[];
+  /** Photo of the best moment of the run (JPEG data URL) and what happened. */
+  moment: { image: string; caption: string } | null;
 }
+
+type MomentCaption = { kind: 'loop' | 'perfect'; n: number } | { kind: 'boss'; boss: BossType };
 
 export interface ContinueOffer {
   adAvailable: boolean;
@@ -187,6 +192,10 @@ export class App {
   private runAds = { revive: false, reroll: false, double: false };
   private paidRevives = 0;
   private runMilestones: { wave: number; diamonds: number }[] = [];
+  /** Best moment of the run so far, and a photo that is about to be taken. */
+  private moment: { score: number; image: HTMLCanvasElement; caption: MomentCaption } | null = null;
+  private momentShot: { due: number; x: number; y: number; r: number; score: number; caption: MomentCaption } | null = null;
+  private momentCardCache: string | null = null;
   private lastResult: RunResult | null = null;
   private busy = false;
   private pricesLoading = false;
@@ -562,6 +571,8 @@ export class App {
     this.runAds = { revive: false, reroll: false, double: false };
     this.paidRevives = 0;
     this.runMilestones = [];
+    this.moment = null;
+    this.momentShot = null;
     this.acc = 0;
     this.timeScale = 1;
     this.slowmo = 0;
@@ -943,7 +954,9 @@ export class App {
       missionsDone: done.length,
       canDouble: r.shards > 0,
       goals,
+      moment: this.moment && !setup.tutorial ? { image: this.moment.image.toDataURL('image/jpeg', 0.86), caption: this.momentText(this.moment.caption) } : null,
     };
+    this.momentCardCache = null;
     this.ui.showGameOver(this.lastResult);
     if (newBest && !setup.daily && !setup.weekly && !setup.challenge) this.maybeAskForReview();
   }
@@ -1306,6 +1319,66 @@ export class App {
     void this.cloudCheck();
   }
 
+  // ───────────────────────── Best moment photo ─────────────────────────
+
+  /** Remembers a candidate for the best moment; the photo follows a moment later, once the effects show. */
+  private noteMoment(score: number, x: number, y: number, r: number, caption: MomentCaption): void {
+    if ((this.moment && this.moment.score >= score) || (this.momentShot && this.momentShot.score >= score)) return;
+    this.momentShot = { due: this.time + 0.13, x, y, r, score, caption };
+  }
+
+  /** Copies a square around the moment out of the finished frame (right after drawing, so WebGL still holds it). */
+  private takeMomentShot(): void {
+    const m = this.momentShot!;
+    this.momentShot = null;
+    if ((this.state !== 'playing' && this.state !== 'dying') || this.dim > 0.05 || !this.world) return;
+    const r = this.renderer;
+    const src = this.postActive && this.post ? this.post.canvas : r.canvas;
+    const aw = r.worldW * r.scale;
+    const ah = r.worldH * r.scale;
+    const size = Math.min(aw, ah, Math.max(m.r * r.scale * 3, aw * 0.7));
+    const x0 = clamp(r.ox + m.x * r.scale - size / 2, r.ox, r.ox + aw - size);
+    const y0 = clamp(r.oy + m.y * r.scale - size / 2, r.oy, r.oy + ah - size);
+    const out = this.moment?.image ?? document.createElement('canvas');
+    out.width = out.height = 720;
+    try {
+      out.getContext('2d')!.drawImage(src, x0 * r.dpr, y0 * r.dpr, size * r.dpr, size * r.dpr, 0, 0, 720, 720);
+      this.moment = { score: m.score, image: out, caption: m.caption };
+    } catch {
+      /* the frame could not be read – keep the previous moment */
+    }
+  }
+
+  private momentText(c: MomentCaption): string {
+    if (c.kind === 'boss') return t('moment.boss', { name: t(`enemy.${c.boss === 'twins' ? 'twin' : c.boss}` as I18nKey) });
+    return t(c.kind === 'perfect' ? 'moment.perfect' : 'moment.loop', { n: c.n });
+  }
+
+  /** The share picture of the last run (built once). */
+  async momentCard(): Promise<string | null> {
+    const r = this.lastResult;
+    if (!r?.moment) return null;
+    if (!this.momentCardCache) {
+      this.momentCardCache = await composeMomentCard({
+        photo: r.moment.image,
+        caption: r.moment.caption,
+        score: fmt(r.score),
+        detail: t('moment.detail', { n: r.wave }),
+        code: r.shareCode ? t('moment.code', { code: r.shareCode }) : null,
+      });
+    }
+    return this.momentCardCache;
+  }
+
+  async shareMoment(): Promise<void> {
+    const r = this.lastResult;
+    const card = await this.momentCard();
+    if (!r || !card) return;
+    const text = r.shareCode ? t('challenge.shareText', { n: fmt(r.score), code: r.shareCode }) : t('moment.shareText', { n: fmt(r.score) });
+    const res = await this.platform.shareImage(card, text, 'lumen-loop.jpg');
+    if (res === 'saved') this.ui.toast(t('moment.title'), t('moment.saved'), 'check');
+  }
+
   // ───────────────────────── Frostnacht (December) ─────────────────────────
 
   /** Snow falls in December (not with reduced motion). */
@@ -1546,6 +1619,7 @@ export class App {
       hint: this.tutorial?.hint() ?? null,
     });
     if (this.postActive) this.renderPost(showWorld ?? (demoVisible ? this.demo : null));
+    if (this.momentShot && this.time >= this.momentShot.due) this.takeMomentShot();
     if (showWorld && this.state !== 'gameover') this.ui.hud.update(showWorld);
   };
 
@@ -1733,6 +1807,11 @@ export class App {
         case 'loop':
           this.audio.loop(e.kills, e.combo, e.echo);
           if (e.kills > 0) this.haptics.buzz(Math.min(45, 12 + e.kills * 5));
+          if (!e.echo && !w.opts.tutorial && (e.kills >= 3 || (e.perfect && e.kills >= 1)))
+            this.noteMoment(e.kills * 10 + (e.perfect ? 25 : 0) + Math.min(10, e.combo) * 2, e.cx, e.cy, Math.sqrt(e.area / Math.PI), {
+              kind: e.perfect ? 'perfect' : 'loop',
+              n: e.kills,
+            });
           if (e.perfect) {
             this.audio.perfect();
             // The very first perfect circle explains itself once.
@@ -1816,7 +1895,7 @@ export class App {
           const newRegion = campaignLevel === undefined && e.wave > 1 && (e.wave - 1) % 10 === 0;
           if (e.boss) {
             const type = e.boss === 'twins' ? 'twin' : e.boss;
-            this.ui.showBanner(t('banner.bossWave', { n: e.wave }), `<b>${t(`enemy.${type}` as I18nKey)}</b> – ${t(`hint.${type}` as I18nKey)}`, true, 2600);
+            this.ui.showBossCard(t('banner.bossWave', { n: e.wave }), t(`enemy.${type}` as I18nKey), t(`hint.${type}` as I18nKey));
             this.audio.setIntensity(3);
           } else if (newRegion) {
             this.ui.showBanner(t(`biome.${BIOMES[biome].id}` as I18nKey), `${t('banner.biome')} · ${t('banner.wave', { n: e.wave })}`, false, 2600);
@@ -1860,6 +1939,7 @@ export class App {
           break;
         case 'bossDeath': {
           this.audio.bossDeath();
+          if (!w.opts.tutorial) this.noteMoment(500 + w.run.bossesKilled.length, e.x, e.y, 110, { kind: 'boss', boss: e.boss });
           this.haptics.buzz([80, 50, 140], 0);
           const type = e.boss === 'twins' ? 'twin' : e.boss;
           this.ui.showBanner(t('banner.bossDown', { name: t(`enemy.${type}` as I18nKey) }), '', false, 2000);

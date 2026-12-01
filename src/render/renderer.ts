@@ -181,6 +181,10 @@ export class Renderer {
       ctx.globalAlpha = 1;
       ctx.drawImage(this.vignette, 0, 0, this.cssW, this.cssH);
     }
+    if (world && !p.ambient) {
+      const bm = world.markers.find((m) => m.flock === -1);
+      if (bm) this.spotlight(bm.x, bm.y, 1 - bm.t / bm.total);
+    }
     if (world) {
       const low = world.alive && world.hearts === 1 && !world.opts.tutorial && world.stats.maxHearts > 1;
       const danger = Math.max(fx.damagePulse * 0.55, low ? 0.16 + 0.1 * Math.sin(time * 4) : 0);
@@ -197,6 +201,20 @@ export class Renderer {
       ctx.fillRect(0, 0, this.cssW, this.cssH);
     }
     ctx.globalAlpha = 1;
+  }
+
+  /** Boss entrance: the arena darkens around the point where the boss will appear. */
+  private spotlight(wx: number, wy: number, k: number): void {
+    const { ctx } = this;
+    const x = this.ox + wx * this.scale;
+    const y = this.oy + wy * this.scale;
+    const a = 0.42 * Math.min(1, k * 2.5);
+    const g = ctx.createRadialGradient(x, y, 70, x, y, Math.max(this.cssW, this.cssH) * 0.85);
+    g.addColorStop(0, 'rgba(3,1,9,0)');
+    g.addColorStop(1, `rgba(3,1,9,${a})`);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, this.cssW, this.cssH);
   }
 
   private redVignette(a: number): void {
@@ -425,6 +443,14 @@ export class Renderer {
         ctx.lineTo(m.x + Math.cos(a) * (r + 11), m.y + Math.sin(a) * (r + 11));
       }
       ctx.stroke();
+      if (boss) {
+        // The ground cracks open where the boss is about to break through.
+        ctx.globalAlpha = 0.25 + 0.55 * p;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) crack(ctx, m.x, m.y, (i / 8) * TAU + hash01(m.x, i) * 0.6, 20 + 110 * p, m.x + m.y + i, 5);
+        ctx.stroke();
+      }
       ctx.globalCompositeOperation = 'source-over';
     }
     ctx.globalAlpha = 1;
@@ -812,6 +838,14 @@ export class Renderer {
       const charge = e.type === 'spitter' && e.state === 1 ? 1 - e.timer / SPITTER_CHARGE : 0;
       drawGlow(ctx, color, e.x, e.y, e.r * (e.boss ? 2.2 : 2.0) * (1 + charge * 0.6), (0.26 + charge * 0.45) * spawn);
       if (e.elite) drawGlow(ctx, COLORS.shard, e.x, e.y, e.r * 3.0, 0.25 * spawn);
+      if (e.boss) {
+        // Embers circling the boss.
+        for (let i = 0; i < 4; i++) {
+          const a = time * (i % 2 ? -1.1 : 1.3) + (i * TAU) / 4 + e.seed;
+          const d = e.r * (1.45 + 0.12 * Math.sin(time * 2 + i));
+          drawGlow(ctx, color, e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, 7, 0.4 * spawn);
+        }
+      }
     }
     ctx.globalCompositeOperation = 'source-over';
 
@@ -824,6 +858,24 @@ export class Renderer {
       ctx.restore();
     }
     ctx.globalAlpha = 1;
+  }
+
+  /** A boss that took damage shows cracks of light: a few at a third lost, more at two thirds. */
+  private drawBossWear(e: Enemy, time: number): void {
+    const lost = 1 - e.hp / Math.max(1, e.maxHp);
+    if (lost < 0.34) return;
+    const { ctx } = this;
+    const n = lost >= 0.67 ? 7 : 4;
+    const flick = 0.6 + 0.4 * Math.sin(time * 9 + e.id);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = lighten(enemyColor(e), 0.45);
+    ctx.lineWidth = 1.4;
+    ctx.globalAlpha = 0.45 + 0.4 * flick;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) crack(ctx, 0, 0, (i / n) * TAU + hash01(e.id, i) * 0.9, e.r * 0.95, e.id * 7 + i);
+    ctx.stroke();
+    ctx.restore();
   }
 
   private drawEnemyShape(e: Enemy, w: World, time: number): void {
@@ -1268,6 +1320,7 @@ export class Renderer {
       }
     }
 
+    if (e.boss) this.drawBossWear(e, time);
     if (e.elite) {
       ctx.globalAlpha = 0.8;
       ctx.strokeStyle = COLORS.shard;
@@ -1305,6 +1358,22 @@ export class Renderer {
       drawGlow(ctx, '#ff6a2a', 0, 0, r * 1.6, Math.min(0.8, e.emberAcc * 1.5));
       ctx.globalCompositeOperation = 'source-over';
     }
+  }
+}
+
+/** Stable pseudo-random number in [0, 1) for decorations (no Math.random – no flicker between frames). */
+function hash01(a: number, b: number, c = 0): number {
+  const v = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453;
+  return v - Math.floor(v);
+}
+
+/** Jagged crack from near the centre outwards (current transform units). */
+function crack(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, length: number, seed: number, steps = 4): void {
+  ctx.moveTo(x + Math.cos(angle) * length * 0.12, y + Math.sin(angle) * length * 0.12);
+  for (let s = 1; s <= steps; s++) {
+    const a = angle + (hash01(seed, s) - 0.5) * 0.8;
+    const d = length * (0.12 + (0.88 * s) / steps);
+    ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
   }
 }
 

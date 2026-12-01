@@ -85,6 +85,32 @@ export class WebPlatform implements Platform {
     return copyText(text);
   }
 
+  async shareImage(dataUrl: string, text: string, fileName: string): Promise<ShareResult> {
+    let file: File | null = null;
+    try {
+      file = new File([await (await fetch(dataUrl)).blob()], fileName, { type: 'image/jpeg' });
+    } catch {
+      file = null;
+    }
+    const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean; share?: (d: { files: File[]; text: string }) => Promise<void> };
+    if (file && nav.share && nav.canShare?.({ files: [file] })) {
+      try {
+        await nav.share({ files: [file], text });
+        return 'shared';
+      } catch {
+        return 'failed'; // cancelled by the player
+      }
+    }
+    // No file sharing in this browser: save the picture instead.
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return 'saved';
+  }
+
   async requestReview(): Promise<void> {
     /* Only the Play Store app has a rating dialog. */
   }

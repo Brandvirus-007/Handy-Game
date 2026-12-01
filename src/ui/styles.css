@@ -1030,6 +1030,42 @@ input[type='range']::-moz-range-thumb {
   animation: banner 2.1s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 
+/* Boss entrance card */
+#banner.bosscard.show {
+  animation-duration: var(--banner-time, 3.2s);
+}
+
+#banner .b-kicker {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #ff8fa3;
+  margin-bottom: 6px;
+}
+
+#banner.bosscard .b-title {
+  font-size: clamp(30px, 10vw, 48px);
+}
+
+#banner .b-rule {
+  width: min(70%, 300px);
+  height: 2px;
+  margin: 10px auto 2px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, transparent, #ff4d6d, #ffd0d8, #ff4d6d, transparent);
+  box-shadow: 0 0 12px rgba(255, 77, 109, 0.8);
+  transform-origin: center;
+  animation: rule-grow 0.7s 0.2s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@keyframes rule-grow {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+
 @keyframes banner {
   0% {
     opacity: 0;
@@ -4295,4 +4331,62 @@ body.postfx #game {
   .door.just {
     animation: none;
   }
+}
+
+/* ───────────── Best moment ───────────── */
+
+.panel.moment {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+}
+
+.moment .m-photo {
+  flex: none;
+  width: 104px;
+  height: 104px;
+  padding: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(125, 249, 255, 0.4);
+  background: #05040c;
+  box-shadow: 0 0 18px rgba(125, 249, 255, 0.18);
+  cursor: pointer;
+}
+
+.moment .m-photo img,
+.moment-preview .mp-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.moment .m-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.moment .m-body h3 {
+  margin: 0;
+}
+
+.moment .m-body p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.moment-preview .mp-img {
+  aspect-ratio: 4 / 5;
+  border-radius: 14px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #05040c;
 }

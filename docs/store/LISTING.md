@@ -46,7 +46,7 @@ FORTSCHRITT
 Eine tägliche Herausforderung, drei Tagesmissionen, ein Bonus für jeden Tag, an dem du spielst, Stufen bis 50 mit neuen Freischaltungen, eine Werkstatt für dauerhafte Verbesserungen, ein Lichtpass mit 30 Stufen pro Saison, Spur-Designs, ein Wochen-Event mit Bronze, Silber und Gold, Funken, die durchs Spielen aufsteigen, und 36 Erfolge. Mit Google Play Games gibt es Bestenlisten, und dein Fortschritt wird in deinem Google-Konto gesichert. Fordere Freunde mit einem Code heraus: Sie spielen genau deinen Lauf.
 
 SONST NOCH
-6 Gebiete mit eigenem Hintergrund und eigener Musik: Nebel, glühende Risse, Licht unter Wasser, Polarlichter, ein ferner Strudel und Kristalle. Dein Licht erhellt die Umgebung. Musik und Sounds erzeugt das Spiel selbst. Nach jeder Runde siehst du deine nächsten Ziele. Im Dezember gibt es einen Adventskalender mit 24 Türchen. Auf Wunsch erinnert dich das Spiel, wenn du einen Tag lang nicht gespielt hast. Vibration, Spielen ohne Internet, und wenn du die App wechselst, pausiert das Spiel.
+6 Gebiete mit eigenem Hintergrund und eigener Musik: Nebel, glühende Risse, Licht unter Wasser, Polarlichter, ein ferner Strudel und Kristalle. Dein Licht erhellt die Umgebung. Musik und Sounds erzeugt das Spiel selbst. Nach jeder Runde siehst du deine nächsten Ziele und ein Foto deines besten Moments, das du teilen kannst. Im Dezember gibt es einen Adventskalender mit 24 Türchen. Auf Wunsch erinnert dich das Spiel, wenn du einen Tag lang nicht gespielt hast. Vibration, Spielen ohne Internet, und wenn du die App wechselst, pausiert das Spiel.
 
 Das Spiel ist kostenlos. Es enthält Werbung und freiwillige In-App-Käufe.
 ```
@@ -92,7 +92,7 @@ PROGRESS
 A daily challenge, three daily missions, a bonus for every day you play, levels up to 50 with new unlocks, a workshop for permanent upgrades, a Light Pass with 30 tiers per season, trail designs, a weekly event with bronze, silver and gold, sparks that level up as you play them, and 36 achievements. With Google Play Games there are leaderboards, and your progress is saved to your Google account. Challenge friends with a code: they play exactly your run.
 
 ALSO
-6 regions with their own background and music: mist, glowing cracks, light under water, northern lights, a distant whirl and crystals. Your light brightens what is around it. The game makes its own music and sounds. After every run you see your next goals. In December there is an advent calendar with 24 doors. If you like, the game reminds you when you have not played for a day. Vibration, offline play, and the game pauses when you switch apps.
+6 regions with their own background and music: mist, glowing cracks, light under water, northern lights, a distant whirl and crystals. Your light brightens what is around it. The game makes its own music and sounds. After every run you see your next goals and a photo of your best moment that you can share. In December there is an advent calendar with 24 doors. If you like, the game reminds you when you have not played for a day. Vibration, offline play, and the game pauses when you switch apps.
 
 The game is free. It contains ads and optional in-app purchases.
 ```
@@ -255,4 +255,20 @@ EN: First release. Draw loops of light, catch the shadows and last as many waves
 • Advent calendar with 24 doors, snow in the background
 • New Snow trail behind door 24
 • New daily mission and achievement for perfect circles
+```
+
+## Versionshinweise 3.4.0
+
+**Deutsch:**
+```
+• Bosse mit Auftritt: Ankündigung, Namenskarte, Risse bei Schaden
+• Dein bester Moment als Foto, zum Teilen als Bild
+• Fehlerbehebungen
+```
+
+**English:**
+```
+• Bosses make an entrance: warning, name card, cracks when damaged
+• Your best moment as a photo you can share as a picture
+• Bug fixes
 ```
