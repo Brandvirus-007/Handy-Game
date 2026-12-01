@@ -107,16 +107,32 @@ export const segmentCircle = (
  * How round a closed polygon is. `circularity` is 4πA/P² (1 for a circle, about 0.79 for a square),
  * `radius` the mean distance of the points from the centroid and `spread` how much that distance
  * varies (standard deviation / mean, 0 for a circle).
+ *
+ * Longer outlines are smoothed first (each point averaged with two neighbours on each side): a finger
+ * never draws a clean line, and small zigzags would otherwise add length and spoil a round loop.
  */
 export function roundness(poly: readonly Vec[]): { circularity: number; radius: number; spread: number } {
   const n = poly.length;
   if (n < 3) return { circularity: 0, radius: 0, spread: 1 };
-  const per = polygonPerimeter(poly);
-  const circularity = per > 0 ? (4 * Math.PI * polygonArea(poly)) / (per * per) : 0;
-  const c = polygonCentroid(poly);
+  const k = n >= 12 ? 2 : 0;
+  const pts: Vec[] = k
+    ? poly.map((_, i) => {
+        let x = 0;
+        let y = 0;
+        for (let j = -k; j <= k; j++) {
+          const q = poly[(i + j + n) % n];
+          x += q.x;
+          y += q.y;
+        }
+        return { x: x / (2 * k + 1), y: y / (2 * k + 1) };
+      })
+    : [...poly];
+  const per = polygonPerimeter(pts);
+  const circularity = per > 0 ? (4 * Math.PI * polygonArea(pts)) / (per * per) : 0;
+  const c = polygonCentroid(pts);
   let sum = 0;
   let sum2 = 0;
-  for (const p of poly) {
+  for (const p of pts) {
     const d = Math.hypot(p.x - c.x, p.y - c.y);
     sum += d;
     sum2 += d * d;

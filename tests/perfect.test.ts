@@ -63,3 +63,30 @@ describe('perfect circle', () => {
     expect(sanitize(JSON.parse(JSON.stringify(s))).stats.perfects).toBe(7);
   });
 });
+
+describe('perfect circle with a real finger', () => {
+  // Hand-drawn: the radius wobbles slowly, slightly oval, small jitter per point, a point every ~6 units.
+  const human = (seed: number, wobble: number, oval: number, jitter: number) => {
+    let s = seed;
+    const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647) * 2 - 1;
+    const r = 60;
+    const n = Math.round((2 * Math.PI * r) / 6);
+    const ph = rnd() * 3;
+    return Array.from({ length: n }, (_, i) => {
+      const a = (i / n) * Math.PI * 2;
+      const rr = r * (1 + wobble * Math.sin(a * 2 + ph));
+      return { x: Math.cos(a) * rr * (1 + oval) + rnd() * jitter, y: Math.sin(a) * rr * (1 - oval) + rnd() * jitter };
+    });
+  };
+  const share = (wobble: number, oval: number, jitter: number) => {
+    let ok = 0;
+    for (let i = 1; i <= 200; i++) if (isPerfect(human(i * 7919, wobble, oval, jitter))) ok++;
+    return ok / 200;
+  };
+
+  it('a normal hand-drawn circle usually counts, an egg never does', () => {
+    expect(share(0.04, 0.05, 1.5)).toBeGreaterThan(0.95);
+    expect(share(0.08, 0.1, 2.5)).toBeGreaterThan(0.5);
+    expect(share(0.1, 0.25, 2.5)).toBe(0);
+  });
+});

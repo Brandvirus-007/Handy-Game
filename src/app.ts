@@ -196,6 +196,7 @@ export class App {
   private moment: { score: number; image: HTMLCanvasElement; caption: MomentCaption } | null = null;
   private momentShot: { due: number; x: number; y: number; r: number; score: number; caption: MomentCaption } | null = null;
   private momentCardCache: string | null = null;
+  private momentAt = -99;
   private lastResult: RunResult | null = null;
   private busy = false;
   private pricesLoading = false;
@@ -573,6 +574,7 @@ export class App {
     this.runMilestones = [];
     this.moment = null;
     this.momentShot = null;
+    this.momentAt = -99;
     this.acc = 0;
     this.timeScale = 1;
     this.slowmo = 0;
@@ -1321,9 +1323,15 @@ export class App {
 
   // ───────────────────────── Best moment photo ─────────────────────────
 
-  /** Remembers a candidate for the best moment; the photo follows a moment later, once the effects show. */
+  /**
+   * Remembers a candidate for the best moment; the photo follows a moment later, once the effects show.
+   * Reading the frame back from the GPU costs a few milliseconds, so only clearly better moments are
+   * photographed, and not more often than every few seconds (a boss defeat always is).
+   */
   private noteMoment(score: number, x: number, y: number, r: number, caption: MomentCaption): void {
-    if ((this.moment && this.moment.score >= score) || (this.momentShot && this.momentShot.score >= score)) return;
+    if (this.momentShot && this.momentShot.score >= score) return;
+    const boss = caption.kind === 'boss';
+    if (this.moment && (this.moment.score >= score || (!boss && (score < this.moment.score * 1.25 || this.time - this.momentAt < 4)))) return;
     this.momentShot = { due: this.time + 0.13, x, y, r, score, caption };
   }
 
@@ -1344,6 +1352,7 @@ export class App {
     try {
       out.getContext('2d')!.drawImage(src, x0 * r.dpr, y0 * r.dpr, size * r.dpr, size * r.dpr, 0, 0, 720, 720);
       this.moment = { score: m.score, image: out, caption: m.caption };
+      this.momentAt = this.time;
     } catch {
       /* the frame could not be read – keep the previous moment */
     }

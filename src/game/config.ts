@@ -35,7 +35,7 @@ export const TUNING = {
   combo: { window: 2.2, perStep: 0.1, max: 3 },
   multiKillBonus: 0.5,
   /** A loop drawn almost like a circle (round, even radius, not tiny) that catches something scores more. */
-  perfect: { circularity: 0.9, spread: 0.12, minRadius: 28, mult: 1.5 },
+  perfect: { circularity: 0.92, spread: 0.1, minRadius: 28, mult: 1.5 },
   magnet: 58,
   pickup: { life: 14, blinkAt: 3, attract: 900, friction: 3.2 },
   pulse: {

@@ -428,7 +428,7 @@ export class Fx {
         for (let i = 0; i < 4; i++) this.ring(e.x, e.y, i % 2 ? '#ffffff' : this.playerColor, 10, 120 + i * 70, 0.7 + i * 0.25, 5);
         this.burst(e.x, e.y, '#ffffff', 60, 420, 1.2, 7);
         this.burst(e.x, e.y, COLORS.shard, 40, 300, 1.4, 6);
-        if (!this.calm) this.rays.push({ x: e.x, y: e.y, color: this.playerColor, life: 1.2, maxLife: 1.2, seed: Math.random() * TAU });
+        if (!this.calm && !this.settings.reducedMotion) this.rays.push({ x: e.x, y: e.y, color: this.playerColor, life: 1.2, maxLife: 1.2, seed: Math.random() * TAU });
         this.flash('#ffffff', 0.38);
         this.shake(1);
         this.stop(0.35);
